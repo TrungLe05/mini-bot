@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: optibot-support
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile.web
+    dockerContext: .
+    healthCheckPath: /
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_FILE_SEARCH_STORE
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite

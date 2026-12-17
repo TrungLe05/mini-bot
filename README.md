@@ -29,7 +29,7 @@ Tạo API key tại [OpenAI](https://platform.openai.com/api-keys) hoặc [Googl
 
 [Daily index workflow](.github/workflows/daily-index.yml) chạy hằng ngày lúc 03:17 UTC, kiểm tra code, cào lại và upload phần thay đổi. Thêm key và store ID vào **GitHub Actions secrets**; nếu cấu hình cả hai nhà cung cấp thì OpenAI được dùng. Xem log tại **GitHub → Actions → Daily OptiSigns article sync**; mỗi lần chạy lưu `last-run.json` thành artifact 30 ngày.
 
-`Dockerfile` chạy job đồng bộ một lần rồi thoát. `Dockerfile.web` chạy giao diện/API trên cổng 8000. Workflow [deploy](.github/workflows/deploy.yml) chạy quality checks trước và build image lên ECR; sau lần push đầu, tạo App Runner service từ tag `latest`, port `8000`, manual deployment, rồi thêm service ARN để bật các lần deploy tiếp theo. Cấu hình AI key/store ID trong App Runner. Thiết lập GitHub OIDC và biến/secrets AWS theo [hướng dẫn deploy](.github/DEPLOYMENT.md). AWS và API AI có thể phát sinh phí.
+`Dockerfile` chạy job đồng bộ một lần rồi thoát. `Dockerfile.web` chạy giao diện/API trên cổng 8000. Workflow [deploy](.github/workflows/deploy.yml) chạy quality checks, đẩy image lên ECR và tạo/cập nhật dịch vụ Amazon ECS Express Mode. Chọn `AI_PROVIDER=openai` hoặc `gemini`; API key của web được đọc từ AWS Secrets Manager. Thiết lập GitHub OIDC và các vai trò/biến theo [hướng dẫn deploy](.github/DEPLOYMENT.md). ECS Express Mode tạo ALB và Fargate; xem chi phí trước khi triển khai. AWS và API AI có thể phát sinh phí.
 
 ## Đề bài và kiểm tra
 
