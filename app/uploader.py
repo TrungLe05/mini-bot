@@ -24,7 +24,7 @@ def parse_article(path):
     """Return article id, canonical URL, body hash and file path."""
     path = Path(path)
     text = path.read_text(encoding="utf-8")
-    match = re.match(r"---\n(.*?)\n---\n(.*)", text, re.S)
+    match = re.match(r"---\n(.*?)\n---\n(.*)", text, re.DOTALL)
     meta, body = (match.group(1), match.group(2)) if match else ("", text)
     fields = dict(line.split(": ", 1) for line in meta.splitlines() if ": " in line)
     return {
@@ -137,7 +137,7 @@ def sync_gemini(client, store_name, files):
             upload_one(client, store_name, article)
             uploaded_ids.add(article["id"])
             log.info("indexed %s (%d/%d)", article["path"].name, index, len(to_upload))
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - provider SDK errors vary by request and provider.
             failed += 1
             log.error("upload failed (%d/%d, article %s): %s",
                       index, len(to_upload), article["id"], exc)
@@ -147,7 +147,7 @@ def sync_gemini(client, store_name, files):
         if article["id"] in uploaded_ids and old_name:
             try:
                 client.file_search_stores.documents.delete(name=old_name)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - keep the indexed replacement if cleanup fails.
                 log.warning("could not delete old document %s: %s", old_name, exc)
 
     stats = {
@@ -223,19 +223,19 @@ def sync_openai(client, store_id, files):
                 time.sleep(3)
             uploaded[article["id"]] = file_obj.id
             log.info("OpenAI indexed %s (%d/%d)", article["path"].name, index, len(todo))
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - catch all provider SDK errors per article.
             failed += 1
             from app.provider import describe_api_error
-            log.exception("OpenAI upload failed (%d/%d, article %s): %s",
-                          index, len(todo), article["id"], describe_api_error("OpenAI", exc))
+            log.error("OpenAI upload failed (%d/%d, article %s): %s",
+                      index, len(todo), article["id"], describe_api_error("OpenAI", exc))
 
     for article, old_file_id in updated:
         if article["id"] in uploaded:
             try:
                 client.vector_stores.files.delete(old_file_id, vector_store_id=store_id)
                 client.files.delete(old_file_id)
-            except Exception as exc:
-                log.exception("OpenAI could not remove old file %s: %s", old_file_id, exc)
+            except Exception:
+                log.exception("OpenAI could not remove old file %s", old_file_id)
 
     stats = {
         "added": sum(a["id"] in uploaded for a in added),
@@ -263,6 +263,7 @@ def sync(client, store_name, files, provider_name="gemini"):
 
 def main():
     from dotenv import load_dotenv
+
     from app.provider import active_provider, create_client, describe_api_error
 
     load_dotenv()
@@ -290,8 +291,8 @@ def main():
                 log.info("Created Gemini File Search store: %s", store_name)
                 log.info("Save GEMINI_FILE_SEARCH_STORE=%s in .env for future syncs.", store_name)
         sync(client, store_name, files, provider_name=provider_name)
-    except Exception as exc:
-        log.exception("%s sync failed: %s", provider_name, describe_api_error(provider_name, exc))
+    except Exception as exc:  # noqa: BLE001 - normalize provider and SDK errors before exiting.
+        log.error("%s sync failed: %s", provider_name, describe_api_error(provider_name, exc))
         sys.exit(1)
 
 

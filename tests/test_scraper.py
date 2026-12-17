@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import app.scraper as scraper  # noqa: E402
+from app import scraper
 
 
 def test_toc_anchors_and_hr_removed():

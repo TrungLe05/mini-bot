@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
 WEB_DIR = ROOT / "web"
+log = logging.getLogger(__name__)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -49,12 +50,12 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError as exc:
             self._send(400, json.dumps({"error": str(exc)}), "application/json; charset=utf-8")
         except Exception as exc:
-            logging.exception("AI question failed")
+            log.exception("AI question failed")
             self._send(502, json.dumps({"error": str(exc)}),
                        "application/json; charset=utf-8")
 
     def log_message(self, fmt, *args):
-        logging.info("%s - %s", self.address_string(), fmt % args)
+        log.info("%s - %s", self.address_string(), fmt % args)
 
 
 if __name__ == "__main__":
@@ -62,10 +63,10 @@ if __name__ == "__main__":
     host = os.getenv("WEB_HOST", "127.0.0.1")
     port = int(os.getenv("PORT", os.getenv("WEB_PORT", "8000")))
     server = ThreadingHTTPServer((host, port), Handler)
-    logging.info("OptiBot UI ready at http://%s:%d", host, port)
+    log.info("OptiBot UI ready at http://%s:%d", host, port)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        logging.info("Stopping OptiBot UI")
+        log.info("Stopping OptiBot UI")
     finally:
         server.server_close()

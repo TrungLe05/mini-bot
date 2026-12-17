@@ -94,7 +94,7 @@ def fetch_articles_by_id(session, values):
 CALLOUT_LABELS = {"NOTE", "TIP", "IMPORTANT", "WARNING", "CAUTION"}
 BOILERPLATE_HEADINGS = {"related articles"}          # muc dieu huong, bo di
 FOOTER_HEADINGS = {"that's all!", "that\u2019s all!"}  # loi ket quang cao cuoi bai
-CODE_SPAN_RE = re.compile(r"(```.*?```|`[^`\n]*`)", re.S)
+CODE_SPAN_RE = re.compile(r"(```.*?```|`[^`\n]*`)", re.DOTALL)
 LITERAL_TAG_RE = re.compile(r"<(?!https?://)(/?[A-Za-z][A-Za-z0-9:_-]*\b[^>\n]*)>")
 
 
@@ -234,7 +234,7 @@ def _mask_code(text):
     def blank(match):
         return re.sub(r"[^\n]", " ", match.group(0))
 
-    text = re.sub(r"```.*?```", blank, text, flags=re.S)
+    text = re.sub(r"```.*?```", blank, text, flags=re.DOTALL)
     return re.sub(r"`[^`\n]*`", blank, text)
 
 

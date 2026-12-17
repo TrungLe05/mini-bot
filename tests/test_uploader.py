@@ -6,7 +6,7 @@ from types import SimpleNamespace as NS
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import app.uploader as uploader  # noqa: E402
+from app import uploader
 
 
 class FakeClient:
