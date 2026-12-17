@@ -1,0 +1,13 @@
+{
+  "run_at_utc": "2026-12-17T09:27:31.323598+00:00",
+  "scraped": 399,
+  "markdown_files": 399,
+  "store": "fileSearchStores/optisignssupportkb-xe8c4zs6kxty",
+  "provider": "gemini",
+  "added": 0,
+  "updated": 0,
+  "skipped": 399,
+  "failed": 0,
+  "files_uploaded": 0,
+  "estimated_chunks": 0
+}
