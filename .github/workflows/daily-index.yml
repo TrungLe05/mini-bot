@@ -2,7 +2,8 @@ name: Daily OptiSigns article sync
 
 on:
   schedule:
-    - cron: "17 3 * * *"
+    # 23:30 Asia/Ho_Chi_Minh (16:30 UTC), every day
+    - cron: "30 16 * * *"
   workflow_dispatch:
 
 permissions:
