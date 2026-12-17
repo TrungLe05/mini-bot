@@ -39,7 +39,5 @@ Xem [log của lần chạy mẫu thành công](https://github.com/TrungLe05/min
 <summary>Ảnh kiểm chứng câu hỏi mẫu, citations</summary>
 
 **Câu hỏi và câu trả lời:**
-
 ![OptiBot trả lời câu hỏi cách thêm video](docs/screenshots/optibot-support.onrender.com.png)
-
 </details>
