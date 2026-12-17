@@ -69,16 +69,41 @@ jobs:
         if: always()
         shell: bash
         run: |
-          if [ -f state/last-run.json ]; then
-            {
-              echo "## Daily sync result"
-              echo '```json'
-              cat state/last-run.json
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "No state/last-run.json was produced." >> "$GITHUB_STEP_SUMMARY"
+          if [ ! -f state/last-run.json ]; then
+            echo "## Daily sync result" >> "$GITHUB_STEP_SUMMARY"
+            echo 'No `state/last-run.json` was produced. Check the job logs for the failure.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
+
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          summary_path = Path("state/last-run.json")
+          result = json.loads(summary_path.read_text(encoding="utf-8"))
+
+          rows = [
+              ("Kết quả", "Thành công"),
+              ("Thời điểm (UTC)", result.get("run_at_utc", "—")),
+              ("AI provider", result.get("provider", "—")),
+              ("Bài viết đã scrape", result.get("scraped", 0)),
+              ("File Markdown", result.get("markdown_files", 0)),
+              ("Bài mới", result.get("added", 0)),
+              ("Bài cập nhật", result.get("updated", 0)),
+              ("Bài bỏ qua (không đổi)", result.get("skipped", 0)),
+              ("File đã upload", result.get("files_uploaded", 0)),
+              ("Chunk ước tính", result.get("estimated_chunks", 0)),
+              ("Lỗi upload", result.get("failed", 0)),
+          ]
+
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+              summary.write("## Daily sync result\n\n")
+              summary.write("| Thông tin | Giá trị |\n| --- | ---: |\n")
+              for label, value in rows:
+                  summary.write(f"| {label} | {value} |\n")
+              summary.write("\n*Chunk là số lượng ước tính; dịch vụ AI tự quyết định cách chia thực tế.*\n")
+          PY
 
       - name: Publish last-run.json to the run-logs branch
         if: always()
@@ -86,7 +111,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
           BRANCH: run-logs
           TARGET: last-run.json
         run: |
