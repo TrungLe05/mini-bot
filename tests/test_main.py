@@ -37,7 +37,7 @@ def test_daily_job_writes_last_run_artifact_without_external_api(tmp_path, monke
     artifact = json.loads((state_dir / "last-run.json").read_text(encoding="utf-8"))
     assert result == artifact
     assert artifact["provider"] == "openai"
-    assert artifact["store"] == "test-store"
+    assert "store" not in artifact
     assert artifact["markdown_files"] == 30
     assert artifact["added"] == 1
     assert Path(articles_dir).exists()
