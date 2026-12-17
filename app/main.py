@@ -52,7 +52,6 @@ def run_job():
         "run_at_utc": datetime.now(UTC).isoformat(),
         "scraped": len(articles),
         "markdown_files": len(files),
-        "store": store_name,
         "provider": provider_name,
         **stats,
     }
