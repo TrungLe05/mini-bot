@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f8fa" />
+    <title>Support Chat</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #17232f;
+        --muted: #667789;
+        --line: #e2e8ee;
+        --blue: #116d72;
+        --blue-soft: #e8f4f2;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #f2f4f7;
+        color: var(--ink);
+        font:
+          15px/1.55 Inter,
+          Segoe UI,
+          Arial,
+          sans-serif;
+      }
+      .shell {
+        width: min(calc(100% - 40px), 780px);
+        height: calc(100vh - 40px);
+        min-height: 560px;
+        margin: 20px auto;
+        padding: 18px 20px 15px;
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        border: 1px solid #e6eaf0;
+        border-radius: 18px;
+        box-shadow: 0 10px 32px #18253612;
+      }
+      #messages {
+        flex: 1;
+        overflow: auto;
+        padding: 24px 5px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        max-width: 86%;
+      }
+      .row.user {
+        align-self: flex-end;
+        flex-direction: row-reverse;
+      }
+      .avatar {
+        flex: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--blue);
+        background: var(--blue-soft);
+      }
+      .user .avatar {
+        color: #586777;
+        background: #e9edf2;
+      }
+      .bubble {
+        border: 1px solid var(--line);
+        background: white;
+        border-radius: 4px 15px 15px 15px;
+        padding: 12px 15px;
+        box-shadow: 0 2px 8px #12203308;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .user .bubble {
+        background: #eaf3f5;
+        border-color: #e0ecef;
+        border-radius: 15px 4px 15px 15px;
+      }
+      .bubble a {
+        color: #08787d;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .message-content {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .timestamp {
+        padding: 0 5px;
+        color: #8995a3;
+        font-size: 11px;
+        line-height: 1.2;
+      }
+      .user .timestamp { text-align: right; }
+      .typing-dots {
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+        min-height: 22px;
+      }
+      .typing-dots span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #7b8997;
+        animation: typing 1.15s infinite ease-in-out;
+      }
+      .typing-dots span:nth-child(2) { animation-delay: .15s; }
+      .typing-dots span:nth-child(3) { animation-delay: .3s; }
+      @keyframes typing {
+        0%, 60%, 100% { opacity: .35; transform: translateY(0); }
+        30% { opacity: 1; transform: translateY(-4px); }
+      }
+      .intro {
+        max-width: 620px;
+        margin: 26px auto;
+        text-align: center;
+        color: var(--muted);
+      }
+      .intro strong {
+        color: var(--ink);
+      }
+      form {
+        padding: 12px;
+        display: flex;
+        gap: 10px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        box-shadow: 0 8px 28px #1122330b;
+      }
+      textarea {
+        flex: 1;
+        resize: none;
+        border: 0;
+        outline: 0;
+        min-height: 45px;
+        max-height: 140px;
+        padding: 11px 8px;
+        color: var(--ink);
+        font: inherit;
+      }
+      button {
+        align-self: flex-end;
+        border: 0;
+        border-radius: 11px;
+        padding: 11px 17px;
+        color: white;
+        background: var(--blue);
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      .hint {
+        text-align: center;
+        color: #8592a0;
+        font-size: 11px;
+        margin: 9px 0 0;
+      }
+      @media (max-width: 600px) {
+        .shell {
+          width: 100%;
+          height: 100dvh;
+          min-height: 0;
+          margin: 0;
+          padding: 12px;
+          border-radius: 0;
+        }
+        .row {
+          max-width: 96%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section id="messages" aria-live="polite">
+        <div class="intro">
+          <strong>How can I help?</strong><br />Ask a question about OptiSigns.
+        </div>
+      </section>
+      <form id="ask-form">
+        <textarea
+          id="question"
+          rows="1"
+          maxlength="2000"
+          placeholder="Ask an OptiSigns support question…"
+          aria-label="Your question"
+          required
+        ></textarea>
+        <button id="send" type="submit">Send</button>
+      </form>
+      <p class="hint">
+        Answers are AI generated. Check the linked support article for details.
+      </p>
+    </main>
+    <script>
+      const form = document.querySelector("#ask-form");
+      const input = document.querySelector("#question");
+      const send = document.querySelector("#send");
+      const messages = document.querySelector("#messages");
+
+      function linkify(text, target) {
+        const pattern = /https?:\/\/[^\s)<>]+/g;
+        let cursor = 0,
+          match;
+        while ((match = pattern.exec(text)) !== null) {
+          target.append(
+            document.createTextNode(text.slice(cursor, match.index)),
+          );
+          const raw = match[0];
+          const url = raw.replace(/[.,;!?]+$/, "");
+          const tail = raw.slice(url.length);
+          try {
+            const parsed = new URL(url);
+            if (
+              parsed.protocol === "https:" &&
+              parsed.hostname.endsWith("optisigns.com")
+            ) {
+              const a = document.createElement("a");
+              a.href = parsed.href;
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              a.textContent = url;
+              target.append(a);
+            } else target.append(document.createTextNode(url));
+          } catch {
+            target.append(document.createTextNode(url));
+          }
+          target.append(document.createTextNode(tail));
+          cursor = match.index + raw.length;
+        }
+        target.append(document.createTextNode(text.slice(cursor)));
+      }
+
+      function addMessage(role, text) {
+        const row = document.createElement("div");
+        row.className = `row ${role}`;
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.textContent = role === "user" ? "You" : "AI";
+        const content = document.createElement("div");
+        content.className = "message-content";
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        linkify(text, bubble);
+        content.append(bubble);
+        if (role === "user") {
+          const now = new Date();
+          const timestamp = document.createElement("time");
+          timestamp.className = "timestamp";
+          timestamp.dateTime = now.toISOString();
+          timestamp.textContent = new Intl.DateTimeFormat(undefined, {
+            hour: "2-digit",
+            minute: "2-digit",
+          }).format(now);
+          content.append(timestamp);
+        }
+        row.append(avatar, content);
+        messages.append(row);
+        messages.scrollTop = messages.scrollHeight;
+        return bubble;
+      }
+
+      function addLoadingMessage() {
+        const bubble = addMessage("assistant", "");
+        bubble.setAttribute("role", "status");
+        bubble.setAttribute("aria-label", "Đang tạo câu trả lời");
+        bubble.innerHTML =
+          '<span class="typing-dots"><span></span><span></span><span></span></span>';
+        return bubble;
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const question = input.value.trim();
+        if (!question) return;
+        addMessage("user", question);
+        input.value = "";
+        send.disabled = true;
+        send.textContent = "…";
+        const waiting = addLoadingMessage();
+        try {
+          const response = await fetch("/api/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question }),
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Request failed");
+          waiting.textContent = "";
+          linkify(data.answer || "No answer returned.", waiting);
+          messages.scrollTop = messages.scrollHeight;
+        } catch (error) {
+          waiting.textContent = `Could not get an answer: ${error.message}`;
+        } finally {
+          send.disabled = false;
+          send.textContent = "Send";
+          input.focus();
+        }
+      });
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          form.requestSubmit();
+        }
+      });
+    </script>
+  </body>
+</html>

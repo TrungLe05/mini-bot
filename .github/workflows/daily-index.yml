@@ -1,0 +1,58 @@
+name: Daily OptiSigns article sync
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scrape-and-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+      VECTOR_STORE_ID: ${{ secrets.VECTOR_STORE_ID }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      GEMINI_FILE_SEARCH_STORE: ${{ secrets.GEMINI_FILE_SEARCH_STORE }}
+      OUT_DIR: articles
+      STATE_DIR: state
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirement.txt
+            requirement-dev.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirement-dev.txt
+      - name: Validate code and tests
+        run: |
+          ruff check --select E4,E7,E9,F app tests
+          python -m compileall -q app tests
+          python -m pytest -q
+      - name: Check provider configuration
+        shell: bash
+        run: |
+          if [[ -z "$OPENAI_API_KEY" && -z "$GEMINI_API_KEY" ]]; then
+            echo "Set OPENAI_API_KEY or GEMINI_API_KEY in repository Actions secrets."
+            exit 1
+          fi
+      - name: Scrape, validate, and upload article delta
+        run: python -m app.main
+      - name: Save latest run summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-index-${{ github.run_id }}
+          path: state/last-run.json
+          if-no-files-found: warn
+          retention-days: 30
