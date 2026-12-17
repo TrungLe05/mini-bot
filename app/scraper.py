@@ -17,11 +17,16 @@ from urllib.parse import urlparse
 
 import requests
 from bs4 import BeautifulSoup
+from dotenv import load_dotenv
 from markdownify import markdownify as to_markdown
 
+ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")
 BASE_URL = os.getenv("HELP_CENTER_URL", "https://support.optisigns.com")
 LOCALE = os.getenv("HELP_CENTER_LOCALE", "en-us")
 OUT_DIR = Path(os.getenv("OUT_DIR", "articles"))
+if not OUT_DIR.is_absolute():
+    OUT_DIR = ROOT / OUT_DIR
 
 # Cac the khong thuoc noi dung bai viet (menu, quang cao, script...)
 NOISE_TAGS = ["script", "style", "nav", "aside", "footer", "header",

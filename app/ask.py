@@ -8,8 +8,10 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv()
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+load_dotenv(PROJECT_ROOT / ".env")
 SYSTEM_PROMPT = (PROJECT_ROOT / "prompt.txt").read_text(encoding="utf-8").strip()
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_OPENAI_MODEL = "gpt-4o-mini"

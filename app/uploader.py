@@ -15,6 +15,13 @@ import sys
 import time
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+load_dotenv(PROJECT_ROOT / ".env")
+
 CHUNK_MAX_TOKENS = 800  # estimation only; Gemini File Search chooses actual chunks
 CHUNK_OVERLAP_TOKENS = 200
 log = logging.getLogger("uploader")
@@ -262,15 +269,14 @@ def sync(client, store_name, files, provider_name="gemini"):
 
 
 def main():
-    from dotenv import load_dotenv
-
     from app.provider import active_provider, create_client, describe_api_error
 
-    load_dotenv()
     logging.basicConfig(level=logging.INFO, stream=sys.stdout,
                         format="%(asctime)s %(levelname)s %(message)s")
     provider_name = active_provider()
-    articles_dir = Path(os.getenv("OUT_DIR", "articles"))
+    articles_dir = Path(os.getenv("OUT_DIR", str(PROJECT_ROOT / "articles")))
+    if not articles_dir.is_absolute():
+        articles_dir = PROJECT_ROOT / articles_dir
     files = sorted(articles_dir.glob("*.md"))
     if not files:
         sys.exit(f"No .md files found in {articles_dir}/. Run scraper.py first.")

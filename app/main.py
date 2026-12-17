@@ -7,6 +7,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 log = logging.getLogger(__name__)
 
 
@@ -19,8 +21,12 @@ def run_job():
     os.environ.setdefault("OUT_DIR", str(ROOT / "articles"))
     from app import scraper, uploader
 
-    state_dir = Path(os.getenv("STATE_DIR", ROOT / "state"))
-    articles_dir = Path(os.getenv("OUT_DIR", ROOT / "articles"))
+    state_dir = Path(os.getenv("STATE_DIR", str(ROOT / "state")))
+    articles_dir = Path(os.getenv("OUT_DIR", str(ROOT / "articles")))
+    if not state_dir.is_absolute():
+        state_dir = ROOT / state_dir
+    if not articles_dir.is_absolute():
+        articles_dir = ROOT / articles_dir
     provider_name = active_provider()
     if provider_name == "openai":
         store_name = os.getenv("VECTOR_STORE_ID", "").strip()
