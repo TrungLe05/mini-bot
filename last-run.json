@@ -1,12 +1,12 @@
 {
-  "run_at_utc": "2026-12-30T23:50:59.844516+00:00",
+  "run_at_utc": "2026-12-31T22:03:29.145366+00:00",
   "scraped": 404,
   "markdown_files": 404,
   "provider": "gemini",
-  "added": 1,
-  "updated": 3,
-  "skipped": 400,
+  "added": 0,
+  "updated": 1,
+  "skipped": 403,
   "failed": 0,
-  "files_uploaded": 4,
-  "estimated_chunks": 13
+  "files_uploaded": 1,
+  "estimated_chunks": 6
 }
